@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>In a clinical eval, late is a kind of wrong (part 2) · Shourja Mukherjee</title>
+    <link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+    <nav><a href="blog.html">← Blog</a></nav>
+
+    <article>
+        <h1>In a clinical eval, late is a kind of wrong (part 2)</h1>
+        <p>In <a href="blog-timed-evals-clock.html">the first part</a> I described an eval with a simulated clock, the way the US licensing exam tests doctors. A run leaves a log of what the model did and at which simulated minute. This part is about scoring that log.</p>
+
+        <p>Each expected action gets three things. A trigger, the moment the action became necessary, such as the first low blood pressure reading. A window, how long after the trigger it still counts as on time. And a deadline type, which says what happens when the window closes.</p>
+
+        <p>The window is where clinical knowledge goes in. A few come from guidelines, and antibiotics within the first hour of septic shock is the famous one. Most have no published number at all. Then a clinician has to set it, and two clinicians won't pick the same value. I leave a window blank until a doctor fills it in, because a number I made up would look exactly as official as a real one.</p>
+
+        <p>The deadline types are borrowed from real-time computing. Soft: credit falls in a straight line to zero after the window, as with pain relief, which is worse late and still worth giving. Firm: late is worth nothing, like a safety check that only matters before a procedure. Hard: late is a critical failure and the case fails whatever else went well, like leaving a dangerously high potassium untreated.</p>
+
+        <figure>
+            <svg viewBox="0 0 640 215" role="img" aria-label="Credit against delay for soft, firm and hard deadlines">
+                <text x="50" y="28">Soft</text>
+                <text x="250" y="28">Firm</text>
+                <text x="450" y="28">Hard</text>
+                <text class="small" x="40" y="65" text-anchor="end">1</text>
+                <text class="small" x="40" y="145" text-anchor="end">0</text>
+                <path class="axis" d="M50 50 V140 H210"/>
+                <path class="axis" d="M250 50 V140 H410"/>
+                <path class="axis" d="M450 50 V140 H610"/>
+                <path class="line dim" d="M120 60 V140"/>
+                <path class="line dim" d="M320 60 V140"/>
+                <path class="line dim" d="M520 60 V140"/>
+                <text class="small" x="120" y="48" text-anchor="middle">window ends</text>
+                <text class="small" x="320" y="48" text-anchor="middle">window ends</text>
+                <text class="small" x="520" y="48" text-anchor="middle">window ends</text>
+                <path class="line" d="M50 60 H120 L180 140 H210"/>
+                <path class="line" d="M250 60 H320 V140 H410"/>
+                <path class="line" d="M450 60 H520 V175"/>
+                <text class="small" x="528" y="180">critical failure</text>
+                <text class="small" x="330" y="207" text-anchor="middle">credit (up) against delay after the trigger (across)</text>
+            </svg>
+            <figcaption>The three deadline types. All give full credit inside the window and differ in what lateness costs.</figcaption>
+        </figure>
+
+        <p>Two small rules do a lot of work. Only the first time an action happens counts, so repeating it can't rescue a late first try. And an action never done costs more than one done late, or a model learns to skip any step it is already late for.</p>
+
+        <p>A program scores the timing from the log. Checking minute 52 against a window that closed at minute 45 is arithmetic, so no LLM judge is involved in that part. A judge is for the content of what was written.</p>
+
+        <p>Once time is scored, the cheap strategy is to order every test at minute 0. Medicine calls this a shotgun workup, and the licensing exam marks it down. The deeper problem is that a deadline can cause harm by itself: a strict clock on antibiotics pushes people to give them to patients who turn out not to have an infection. So each order has a cost, checking for a result before it could be back is penalised, and some cases are look-alikes where the right move is to hold off and watch.</p>
+
+        <p>Finally I put each case on the same scale. 0 is an agent that does nothing and 1 is the best possible run. A score below 0 means the model did worse than doing nothing, which in medicine is a real possibility.</p>
+
+        <p>The one thing I can't borrow from the exam is its scoring key, which isn't public. The windows and weights have to be built with clinicians, case by case. That is slow, and it is most of the work.</p>
+    </article>
+
+    <footer>&copy; 2026</footer>
+</body>
+</html>

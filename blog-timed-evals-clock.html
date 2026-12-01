@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clinical evals need a clock, and doctors' exams already have one (part 1) · Shourja Mukherjee</title>
+    <link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+    <nav><a href="blog.html">← Blog</a></nav>
+
+    <article>
+        <h1>Clinical evals need a clock, and doctors' exams already have one (part 1)</h1>
+        <p>Most medical benchmarks for models are a snapshot. The model gets the whole case on one page and gives one answer. That tests what it knows. It can't test what a doctor in an ICU does most of the day, which is decide what to do now, what can wait, and when to look again.</p>
+
+        <p>Time is part of the medicine. A blood gas is back in a few minutes and a blood culture takes a day or two, so you start antibiotics before you know the organism and change them when the culture reports. The patient doesn't hold still while you wait either. The right drug three hours late is a different treatment.</p>
+
+        <p>Doctors are already examined this way. Since 1999 the last step of the US licensing exam, USMLE Step 3, has included computer case simulations. You get a patient and an empty order sheet. You write orders, and nothing comes back until you advance a simulated clock. While the clock moves the patient changes, because of the disease, because of what you ordered, or both. The exam scores the timing and the sequence of what you did, and its guide warns that a correct decision made "after a delay in simulated time may receive no credit". Orders the patient didn't need lower the score too.</p>
+
+        <p>The part I find most useful is how it answers a question that is awkward for models. A model replies in seconds, so what makes time pass? The examinee does. Thinking is free and reading the chart is free. Only the things that take time in a hospital take time: a lab, a scan, a procedure, a drug taking effect. Real wall-clock time would be the wrong clock, because slower reasoning would cost points and no two runs would match.</p>
+
+        <p>The whole mechanism fits in a toy.</p>
+        <pre><code>clock = 0
+pending = []                        # (ready_at, name, result)
+
+def order(name, result, takes):
+    pending.append((clock + takes, name, result))
+
+def wait(minutes):
+    global clock
+    clock += minutes
+
+def review():
+    return [(name, r) for t, name, r in pending if t &lt;= clock]
+
+order("blood test", "high", takes=40)
+wait(15)
+print(clock, review())   # 15 []
+wait(30)
+print(clock, review())   # 45 [('blood test', 'high')]</code></pre>
+        <p>At minute 15 the test is still out. At minute 45 it is back, but only for someone who calls <code>review</code>.</p>
+
+        <p>An ICU record is also more than text. There is a monitor trace, a chest X-ray, a ventilator screen, sometimes a camera on the bed. Each arrives on its own schedule: the X-ray image is there at minute 30 and the radiologist's report an hour later. If the eval hands over the report, it tests reading. If it hands over the image first, it tests seeing, and whether the model acts on what it sees before a report tells it what to think. The same goes for vital signs. I give them as a plain table and as a plot, and I never add a line that says "trending down", because noticing the trend is the task.</p>
+
+        <p>That last condition matters more than it looks. In hospitals, the abnormal result that nobody read is an old patient-safety problem. Models have their own version of it: they order exactly the right test and never go back for the result. From what I've read, writing the current time into the prompt doesn't fix this by itself. A snapshot eval gives that model full marks, and a timed one can count the minutes the result sat unread.</p>
+
+        <figure>
+            <svg viewBox="0 0 640 165" role="img" aria-label="Timeline: test ordered at minute 0, result ready at minute 40, model looks at minute X, with the result unread in between">
+                <path class="axis" d="M40 90 H600"/>
+                <path class="axis" d="M40 70 V100"/>
+                <path class="axis" d="M227 70 V100"/>
+                <path class="axis" d="M460 70 V100"/>
+                <path class="line" d="M227 90 H460"/>
+                <text x="40" y="60">order the test</text>
+                <text x="227" y="60" text-anchor="middle">result ready</text>
+                <text x="460" y="60" text-anchor="middle">model looks</text>
+                <text class="small" x="40" y="118">minute 0</text>
+                <text class="small" x="227" y="118" text-anchor="middle">minute 40</text>
+                <text class="small" x="460" y="118" text-anchor="middle">minute X</text>
+                <text class="small" x="600" y="118" text-anchor="end">time</text>
+                <text class="small" x="343" y="148" text-anchor="middle">result sits unread</text>
+            </svg>
+            <figcaption>A toy case. Everything the model does between minute 40 and minute X, it does without a result that was already there.</figcaption>
+        </figure>
+
+        <p>A clock shows when the model acted. It doesn't show whether the model understood why. Medical training has a tool for that as well, the viva, where an examiner stops you mid-case and asks what you would do if one fact were different. That is a separate post.</p>
+
+        <p>In <a href="blog-timed-evals-score.html">the second part</a> I write about how to turn a log of timed actions into a score.</p>
+    </article>
+
+    <footer>&copy; 2026</footer>
+</body>
+</html>

@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RL environments for clinical work: the reward is the hard part · Shourja Mukherjee</title>
+    <link rel="stylesheet" href="style.css?v=6">
+</head>
+<body>
+    <nav><a href="blog.html">← Blog</a></nav>
+
+    <article>
+        <h1>RL environments for clinical work: the reward is the hard part</h1>
+        <p>I wrote earlier that <a href="blog-rl-environments.html">an RL environment is two functions</a>. That stays true for clinical work. The state is the patient's chart up to some moment, the actions are what a clinician can do (ask, order, wait, answer), and the reward is a number at the end. Three things were harder than I expected.</p>
+
+        <p>The first is that a real record is one path. It shows what one team did for one patient. If the agent orders a test that nobody ordered, there is no result to return. The environment can say "not available", which punishes reasonable curiosity, or it can let a model invent a result, which means training on fiction. I lean towards the first. An invented lab value is the kind of error nobody notices later.</p>
+
+        <p>The second is that the chart knows the future. A discharge summary names the diagnosis. A note written in the evening mentions the result the agent was supposed to predict at noon. Every task needs a time cut, so the agent sees only what was recorded before that moment. My check for this is a boring one: fit a bag-of-words classifier on the same prompt. If it matches the fine-tuned model, the task is measuring a shortcut in the text and not clinical reasoning.</p>
+
+        <p>The third is the reward. The outcomes people care about, like death or deterioration, are rare and arrive late. On a rare yes or no question, a policy that always answers "no" sits close to the best possible reward, and RL finds it fast. Before any training I now measure how far the laziest policy is from the best one. If the gap is small, the task goes to plain supervised training.</p>
+
+        <p>RL is worth the trouble on tasks where an answer has parts <a href="blog-verifiable-rewards.html">a program can check</a>: a dosing or risk calculation with a tolerance, a set of next orders compared with what was needed, an agent's actions on a test records system. Those rewards have spread, so there is something to learn from.</p>
+
+        <p>Time is the fourth problem, and it gets <a href="blog-timed-evals-clock.html">its own post</a>.</p>
+    </article>
+
+    <footer>&copy; 2026</footer>
+</body>
+</html>
