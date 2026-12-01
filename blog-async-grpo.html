@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Async GRPO is hectic · Shourja Mukherjee</title>
+    <link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+    <nav><a href="blog.html">← Blog</a></nav>
+
+    <article>
+        <h1>Async GRPO is hectic</h1>
+        <p>Plain GRPO is tidy. As I wrote in <a href="blog-grpo.html">an earlier note</a>, you take one prompt, sample a group of answers, grade each one, and push up the answers that scored above the group average. It is tidy because every answer comes from the same weights and every answer is finished before the weights change.</p>
+
+        <p>Agent tasks break the second part. One rollout fixes a bug in two minutes and another waits an hour for a test suite. The MiMo-V2.6 paper from Xiaomi reports that across its 25 task sources the rollout duration varies by 66 times. If training waits for the slowest rollout, the GPUs sit idle most of the time.</p>
+
+        <p>Their answer is a partial rollout, an idea they credit to the Kimi team. When it is time to train, the finished rollouts go into the batch. The unfinished ones are paused where they are, the weights update, and the paused ones continue under the new weights. One answer can be written by two versions of the model, or more. The paper runs at a staleness of 4, which I read as a limit on how old a rollout may get.</p>
+
+        <figure>
+            <a href="https://www.youtube.com/watch?v=WvI90l7c5Zs" target="_blank" rel="noopener"><img src="async-grpo-whiteboard.webp" alt="Whiteboard sketch: one prompt, 16 rollouts, some finished and some interrupted between the old policy and the new policy, with the importance ratio times the advantage written below." loading="lazy"></a>
+            <figcaption>The whiteboard from Caleb Writes Code's video. Yellow rollouts are cut by the update: old policy above the pink line, new policy below.</figcaption>
+        </figure>
+
+        <p>What keeps this honest is per-token bookkeeping. Every token remembers the probability it had at the moment it was sampled, and those numbers are never recomputed. At training time each token gets a ratio: its probability under the current model divided by the probability it was written with. A token from older weights has a ratio further from 1. The advantage is unchanged from plain GRPO, the reward of the answer minus the group average. The update for a token is the ratio times the advantage, and a token whose ratio falls outside the bounds (they start at 0.2 and 5) is masked out.</p>
+
+        <p>The hectic part is everything around that. A paused rollout has to rebuild its cache after every update, which is wasted compute, so the batch is made huge to spread the cost: 1,568 prompts with 16 rollouts each, about 25,000 trajectories per step. Groups where everyone passed or everyone failed are dropped, because they carry no signal. And quick tasks finish first, so without a scheduler the batch fills up with easy work and the slow tasks never get trained.</p>
+
+        <p>My reading is that async GRPO is the same idea as GRPO plus a lot of accounting. The assumption I would keep an eye on is the group itself. "Sixteen answers from one model" is now only roughly true, and the ratio and the mask are what stand between that and a biased update.</p>
+
+        <p class="paper">Paper: Xiaomi LLM-Core Team, <a href="https://arxiv.org/abs/2610.11959" target="_blank" rel="noopener">MiMo-V2.6: Scaling Reinforcement Learning Towards Self-Improvement</a> (arXiv:2610.11959). Video: <a href="https://www.youtube.com/watch?v=WvI90l7c5Zs" target="_blank" rel="noopener">MiMo V2.6 explained in 12min</a> by Caleb Writes Code, which is also where the picture is from.</p>
+    </article>
+
+    <footer>&copy; 2026</footer>
+</body>
+</html>
