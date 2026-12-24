@@ -17,9 +17,9 @@
             <svg viewBox="0 0 640 130" role="img" aria-label="Four boxes in a row: microphone, wait for speech with Silero VAD, speech to text with Kyutai STT 1B, type the words into the focused text box. All of it runs on the laptop.">
                 <rect class="axis" x="14" y="34" width="138" height="58" rx="5"/><text x="83" y="60" text-anchor="middle">Microphone</text><text class="small" x="83" y="77" text-anchor="middle">always open</text><rect class="axis" x="171" y="34" width="138" height="58" rx="5"/><text x="240" y="60" text-anchor="middle">Wait for speech</text><text class="small" x="240" y="77" text-anchor="middle">Silero VAD</text><path class="line" d="M153 63 L161 63" style="stroke:var(--accent)"/><path d="M169.0 63.0 L161.0 67.0 L161.0 59.0z" style="fill:var(--accent)"/><rect class="axis" x="328" y="34" width="138" height="58" rx="5"/><text x="397" y="60" text-anchor="middle">Speech to text</text><text class="small" x="397" y="77" text-anchor="middle">Kyutai STT 1B</text><path class="line" d="M310 63 L318 63" style="stroke:var(--accent)"/><path d="M326.0 63.0 L318.0 67.0 L318.0 59.0z" style="fill:var(--accent)"/><rect class="axis" x="485" y="34" width="138" height="58" rx="5"/><text x="554" y="60" text-anchor="middle">Type the words</text><text class="small" x="554" y="77" text-anchor="middle">into the focused box</text><path class="line" d="M467 63 L475 63" style="stroke:var(--accent)"/><path d="M483.0 63.0 L475.0 67.0 L475.0 59.0z" style="fill:var(--accent)"/><text class="small" x="320" y="20" text-anchor="middle">tap the right Option key, speak, tap again to stop</text><rect class="axis" x="8" y="26" width="624" height="76" rx="10" style="stroke:var(--line)"/><text class="small" x="320" y="122" text-anchor="middle">all of it runs on the laptop</text>
             </svg>
-            <figcaption>The whole dictation path.</figcaption>
+            <figcaption>The microphone is always open, but the speech model only gets audio once I start talking.</figcaption>
         </figure>
-        <p>The speech model is Kyutai STT 1B, running through MLX on the laptop's own chip. It is a streaming model. It takes the audio in pieces of 80 ms and gives out words as it goes, so I don't have to finish a sentence before anything appears.</p>
+        <p>The speech model is Kyutai STT 1B, running on the laptop's own chip through MLX, Apple's library for that. It is a streaming model. It takes the audio in pieces of 80 ms and gives out words as it goes, so I don't have to finish a sentence before anything appears.</p>
 
         <figure>
             <svg viewBox="0 0 640 168" role="img" aria-label="A timeline. The words send me the notes are spoken from 0 to 1.1 seconds. The same words appear as text 0.6 seconds later.">
@@ -28,7 +28,7 @@
             <figcaption>0.5 s of the gap is built into the model. It listens to half a second more audio before it commits to a word.</figcaption>
         </figure>
         <h2>The half second of quiet</h2>
-        <p>The first real problem was a strange one. If the audio stream opened with half a second or more of quiet before I spoke, the model gave no text. It didn't give a few wrong words. It gave nothing, for the whole sentence. With 0.32 s of quiet or less it wrote down everything.</p>
+        <p>Then I hit a bug. If the audio stream opened with half a second or more of quiet before I spoke, I got no text at all, for the whole sentence. With 0.32 s of quiet or less it wrote down everything.</p>
 
         <figure>
             <svg viewBox="0 0 640 264" role="img" aria-label="Three audio streams. One opens with half a second of quiet before speech and the model gives no text at all. One opens with 0.32 seconds of quiet and the model gives every word. In the third the app holds the audio back until it hears speech and starts the stream 0.4 seconds before the speech, and the model gives every word.">
@@ -41,7 +41,7 @@
         <p>I measured this on one recording from one microphone, so I treat it as a finding about my setup and not a fact about the model. Audio is only kept during a dictation.</p>
 
         <h2>How small the speech model can go</h2>
-        <p>The model's weights can be stored at 16, 8 or 4 bits each. Fewer bits means a smaller, faster model, and usually a worse one. I ran all three on the same 120 recordings.</p>
+        <p>A model is a long list of numbers, called weights, and each one can be stored with 16, 8 or 4 bits. Fewer bits means a smaller, faster model, and usually a worse one. I ran all three on the same 120 recordings and counted the share of words each one got wrong.</p>
 
         <figure>
             <svg viewBox="0 0 640 196" role="img" aria-label="Three small bar charts for the speech model at 16-bit, 8-bit and 4-bit. Word error: 15.8, 16.1, 16.1 percent. Time per second of audio: 0.50, 0.51, 0.36 seconds. Peak memory: 2.49, 1.92, 1.55 gigabytes.">
@@ -52,7 +52,7 @@
         <p>4-bit costs no accuracy on this data, runs fastest and needs almost a gigabyte less memory, so that is the one I use. The error rates look high, and part of that is my scoring. The model writes "216-358" where the reference text has "two sixteen three five eight", and each digit counts as a mistake. I haven't written the number clean-up yet.</p>
 
         <h2>Talking back</h2>
-        <p>Dictation is one direction. The repo also has a chat page where the laptop answers out loud.</p>
+        <p>The repo also has a chat page where the laptop answers out loud.</p>
 
         <figure>
             <svg viewBox="0 0 640 204" role="img" aria-label="A loop. You talk, Kyutai STT turns speech to text, Smart Turn decides whether you have finished, Qwen3.5 4B thinks and can use three tools, Pocket TTS speaks, you listen. If you talk over the answer it stops. If Smart Turn says you have not finished, the loop keeps listening.">
@@ -60,7 +60,7 @@
             </svg>
             <figcaption>Voice mode on the chat page. Four models, all on the laptop.</figcaption>
         </figure>
-        <p>Most of those boxes are a model doing its ordinary job. The one I find hard is the third: has the person finished talking?</p>
+        <p>The thinking box is a small language model that can call three example tools on the way. The hard box is the third one, deciding whether I've finished talking.</p>
 
         <h2>A pause is not the end of a sentence</h2>
         <p>The simple rule is to wait for silence. People pause in the middle of sentences though, and an assistant that jumps in on every pause is unusable. The Kyutai model gives a pause signal alongside the text, so I tried that first. I made two clips of the same sentence, one complete and one that stops after "with".</p>
@@ -73,7 +73,7 @@
         </figure>
         <p>For the first third of a second the signal does tell them apart. Then the unfinished sentence catches up. It crosses 0.6 at 0.42 s after the voice stops, and the finished one crosses at 0.25 s. A rule built on that line would cut me off while I was still deciding on the toppings.</p>
 
-        <p>So the chat page asks a second model. Smart Turn listens to the last 8 seconds of audio and judges whether the sentence sounds finished, from the way it was said. It is 8 MB and takes about 17 ms on the laptop's CPU. Two clips from a synthetic voice is thin evidence, and I know it. The repo has the pieces to study this properly: a set of audio edits (cut the last syllable, flatten the pitch, add noise) and an eval that reproduces the published eot-bench numbers for English and Hindi exactly. That study is the next thing.</p>
+        <p>So the chat page asks a second model. Smart Turn listens to the last 8 seconds of audio and judges whether the sentence sounds finished, from the way it was said. It is 8 MB and takes about 17 ms on the laptop's CPU. That is only two clips from a synthetic voice. The repo has the pieces to study this properly: a set of audio edits (cut the last syllable, flatten the pitch, add noise) and an eval that reproduces the published eot-bench numbers for English and Hindi exactly. I want to run that next.</p>
 
         <p>All of this has been tested by one person on one Mac. It handles English and French, because that is what the speech model handles.</p>
 
