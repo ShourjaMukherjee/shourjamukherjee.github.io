@@ -11,9 +11,9 @@
 
     <article>
         <h1>What 2-bit quantization did to my small model</h1>
-        <p>A language model is a very long list of numbers, called weights. Qwen3-1.7B has 1.7 billion of them, and at 16 bits each the file is 3.45 GB. Quantization makes the file smaller by storing each number with fewer bits. I wanted to see what that actually does to a model, so I fine-tuned a small one, squeezed it down step by step, and checked what broke.</p>
+        <p>A language model is a very long list of numbers, called weights. Qwen3-1.7B has 1.7 billion of them, and stored with 16 bits each (a bit is one 0 or 1) the file is 3.45 GB. Quantization makes the file smaller by storing each number with fewer bits. I wanted to see what that actually does to a model, so I fine-tuned a small one, squeezed it down step by step, and checked what broke.</p>
 
-        <p>The mental picture I use is a ruler. The number of bits decides how many marks the ruler has, and every weight has to sit on a mark.</p>
+        <p>Think of a ruler. The number of bits decides how many marks the ruler has, and every weight has to sit on a mark.</p>
 
         <figure>
             <svg viewBox="0 0 640 258" role="img" aria-label="Three rulers from minus 1 to plus 1. With 65,536 marks a weight of 0.05 stays where it is. With 16 marks it moves by 0.02 to the nearest mark. With 4 marks it moves by 0.28.">
@@ -21,7 +21,7 @@
             </svg>
             <figcaption>A simplified picture. A weight has to sit on a mark, so with fewer marks it gets pushed further from where training put it.</figcaption>
         </figure>
-        <p>One weight moving a little is harmless. The question is what happens when all 1.7 billion move at once.</p>
+        <p>All 1.7 billion weights get moved like this at once.</p>
 
         <h2>The job I gave the model</h2>
         <p>I needed a task where an answer is plainly right or wrong. The model reads a short ICU note and fills in a strict form. All the notes come from a generator I wrote, so there is no real patient data anywhere, and the generator knows the correct form for every note.</p>
@@ -32,7 +32,7 @@
             </svg>
             <figcaption>The note says 100.2 F and the form wants Celsius. It says 0.5 g and the form wants milligrams. A note counts only if every field is right.</figcaption>
         </figure>
-        <p>I fine-tuned the model on 1,500 of these notes with a LoRA, which took 44 minutes on an M3 laptop. Then I tested on 200 notes it had never seen. The output is forced to be valid JSON by a grammar, so the model can't produce a broken form. It can only produce a wrong one.</p>
+        <p>I trained the model further on 1,500 of these notes. That is called a fine-tune, and I did it with a LoRA, which trains a small add-on and leaves the model itself alone. It took 44 minutes on an M3 laptop. Then I tested on 200 notes it had never seen. The output is forced into the shape of the form (valid JSON, the usual text format for structured data), so it always parses, even when the contents are wrong.</p>
 
         <h2>Squeezing it</h2>
         <figure>
@@ -41,12 +41,12 @@
             </svg>
             <figcaption>Share of 200 test notes with every field right. The fine-tuned model, quantized four ways with llama.cpp.</figcaption>
         </figure>
-        <p>4-bit is basically free. The file is a third of the size, it runs 2.5 times faster (57 tokens a second against 23), and the accuracy is the same. It is not the same model though. It got 7 notes wrong that the 16-bit model got right, and got 6 right that the 16-bit model got wrong.</p>
+        <p>4-bit costs almost nothing. The file is a third of the size, it runs 2.5 times faster (57 word-pieces a second against 23), and the accuracy is the same. It doesn't get the same notes right, though. It got 7 notes wrong that the 16-bit model got right, and got 6 right that the 16-bit model got wrong.</p>
 
         <p>Below 4-bit it drops fast. 3-bit loses 23 points to save 0.17 GB. And 2-bit scored 0 out of 200.</p>
 
-        <h2>Valid JSON, wrong patient</h2>
-        <p>The part that stayed with me is that the 2-bit model produced perfect JSON every single time. This is what it wrote for the note in the picture above.</p>
+        <h2>What 2-bit wrote</h2>
+        <p>Every 2-bit answer was still valid JSON. This is what it wrote for the note in the picture above.</p>
 
         <figure>
             <svg viewBox="0 0 640 250" role="img" aria-label="Two filled forms for the same note. The correct one has two diagnoses, the vital signs, four drugs and no ventilator. The 2-bit model&#x27;s form has six diagnoses, blank vital signs, one drug with a dose ten times too large, and a ventilator.">
@@ -54,12 +54,12 @@
             </svg>
             <figcaption>The same note as above. The output on the right passed the JSON check. Everything in orange is wrong.</figcaption>
         </figure>
-        <p>It did that to nearly everyone. 185 of the 200 notes got six diagnoses, which is the most the form allows. It put a ventilator on 125 of the 146 patients who were not on one. In 45 notes the age was the heart rate. Any check that only asks whether the output parses would have passed this model.</p>
+        <p>It did that to nearly everyone. 185 of the 200 notes got six diagnoses, which is the most the form allows. It put a ventilator on 125 of the 146 patients who were not on one. In 45 notes the age was the heart rate. A parse check would have passed all of these.</p>
 
         <h2>Trying to save 2-bit</h2>
-        <p>0% felt wrong, so I looked into it. Two things turned up. The first is that the format called Q2_K is not really 2 bits. llama.cpp keeps some layers at 3 bits and the embeddings at 6, so the file averages about 3.6 bits per weight.</p>
+        <p>0% looked like a mistake on my side, and partly it was. First, the format called Q2_K is not really 2 bits. llama.cpp keeps some layers at 3 bits and the embeddings at 6, so the file averages about 3.6 bits per weight.</p>
 
-        <p>The second is that I had quantized it the lazy way. The quantizer can be given an importance matrix: you run some sample text through the model first and record which weights do the most work. Then the rounding can be careful with those and careless with the rest. Computing it took 107 seconds.</p>
+        <p>Second, I had quantized it the lazy way. The quantizer can be given an importance matrix: you run some sample text through the model first and record which weights do the most work. Then the rounding can be careful with those and careless with the rest. Computing it took 107 seconds.</p>
 
         <figure>
             <svg viewBox="0 0 640 186" role="img" aria-label="Ten weights shown twice. With plain rounding every weight gets the same rounding error. With an importance matrix the heavily used weights get a small error and the rarely used ones get a large error.">
@@ -75,18 +75,18 @@
             </svg>
             <figcaption>Share of notes with that field right. Same file format and same file size for the first two bars.</figcaption>
         </figure>
-        <p>What you feed it matters. An importance matrix built from Wikipedia text got 22.5%. One built from my own training notes got 35%. I still wouldn't ship it. On notes full of abbreviations, like "vanc" or brand names like Lovenox, it scored 0%. Mapping shorthand to the real drug name seems to be the first thing that goes.</p>
+        <p>An importance matrix built from Wikipedia text got 22.5%. One built from my own training notes got 35%. I still wouldn't ship it. On notes full of abbreviations, like "vanc" or brand names like Lovenox, it scored 0%. Mapping shorthand to the real drug name seems to be the first thing that goes.</p>
 
         <h2>Trying to train the damage away</h2>
-        <p>Last idea. Keep the 2-bit weights frozen and train a small adapter on top of them, so the adapter learns to cancel the rounding error. The file stays 2-bit and the adapter adds 35 MB.</p>
+        <p>The last thing I tried was to keep the 2-bit weights frozen and train a small adapter on top of them, so the adapter learns to cancel the rounding error. The file stays 2-bit and the adapter adds 35 MB.</p>
 
         <figure>
             <svg viewBox="0 0 640 148" role="img" aria-label="A large box for the frozen 2-bit weights, 0.78 gigabytes, plus a small box for a trained adapter, 35 megabytes, giving the filled form.">
                 <rect class="axis" x="40" y="30" width="250" height="84" rx="5"/><text x="165" y="69" text-anchor="middle">2-bit weights</text><text class="small" x="165" y="86" text-anchor="middle">frozen · 0.78 GB</text><text x="318" y="78" text-anchor="middle" style="font-size:26px">+</text><rect class="axis" x="346" y="46" width="130" height="52" rx="5"/><text x="411" y="69" text-anchor="middle">adapter</text><text class="small" x="411" y="86" text-anchor="middle">trained · 35 MB</text><path class="line" d="M484 72 L522 72" style="stroke:var(--accent)"/><path d="M530.0 72.0 L522.0 76.0 L522.0 68.0z" style="fill:var(--accent)"/><text x="580" y="68" text-anchor="middle">filled form</text><text class="small" x="580" y="86" text-anchor="middle">still a 2-bit file</text><text class="small" x="165" y="136" text-anchor="middle">the rounding moved these layers by about 28%</text><text class="small" x="411" y="136" text-anchor="middle">learns to cancel the damage</text>
             </svg>
-            <figcaption>The big block never changes. Only the small one is trained.</figcaption>
+            <figcaption>The adapter is a small set of extra weights that sits beside the big block.</figcaption>
         </figure>
-        <p>The result was 35.0% to 38.5%, which is basically nothing. But the total hides what happened underneath.</p>
+        <p>The result was 35.0% to 38.5%, which is basically nothing.</p>
 
         <figure>
             <svg viewBox="0 0 640 262" role="img" aria-label="Notes with a wrong field out of 200, for 2-bit with importance matrix, the same with the repair adapter, and 16-bit. Temperature: 49, 16, 26. Vasopressor: 42, 5, 7. Diagnoses: 15, 4, 3. Medications: 47, 82, 6. Sex: 0, 11, 0.">
@@ -94,7 +94,7 @@
             </svg>
             <figcaption>Notes with that field wrong, out of 200. Lower is better. The adapter fixed three fields and made medications much worse.</figcaption>
         </figure>
-        <p>The adapter fixed a lot and broke medications. When I read the outputs, the reason was sitting in my own data. My test notes use phrasings that the training notes never have, on purpose, to see whether the model generalises.</p>
+        <p>The adapter fixed a lot and broke medications. The outputs showed why. My test notes use phrasings that the training notes never have, on purpose, to see whether the model generalises.</p>
 
         <figure>
             <svg viewBox="0 0 640 192" role="img" aria-label="Metoprolol 5 mg IV daily is read correctly. IV ceftriaxone 2 g, a phrasing that is in 114 of 200 test notes and in none of the 1,500 training notes, is read correctly by the 16-bit model, but the repaired 2-bit model writes the drug name as iv ceftriaxone.">
@@ -102,11 +102,11 @@
             </svg>
             <figcaption>The 16-bit model already knew how to read the second phrasing. The repaired 2-bit model had only my training notes to go on.</figcaption>
         </figure>
-        <p>I think that is the real cost of 2-bit. The rounding wipes out general knowledge the base model had, and an adapter trained on my data can only teach back what my data shows. So it is good on phrasings it has seen and worse on new ones. The validation loss looked great the whole time (0.007), because my validation notes shared their phrasings with the training notes.</p>
+        <p>So my guess is that the rounding wipes out general knowledge the base model had, and an adapter trained on my data can only teach back what my data shows. So it is good on phrasings it has seen and worse on new ones. The validation loss looked great the whole time (0.007), because my validation notes shared their phrasings with the training notes.</p>
 
         <p>I also checked that I hadn't just trained too long. On 100 other test notes the adapter scored 8% at step 50, 27% at step 150 and 33% at step 400, against 32% with no adapter.</p>
 
-        <p>For this model, 4-bit is the answer. This is one model, one fine-tune, one seed, 200 notes and one laptop, so read the numbers as what happened here and not as a benchmark.</p>
+        <p>I'd use 4-bit for this model. This is one model, one fine-tune, one seed, 200 notes and one laptop, so read the numbers as what happened here and not as a benchmark.</p>
 
         <p class="paper">Code, data generator and the full log of what went wrong: <a href="https://github.com/ShourjaMukherjee/quantgate" target="_blank" rel="noopener">github.com/ShourjaMukherjee/quantgate</a>.</p>
     </article>
