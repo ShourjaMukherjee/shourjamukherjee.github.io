@@ -174,6 +174,14 @@
             <img src="marbling-check.svg" alt="Top: the model's five steps give the same picture as the real one, so the answer is correct. Bottom: with the last step changed from comb down to comb up the picture is different, so the answer is wrong." loading="lazy">
         </figure>
 
+        <p>A wrong answer still gets a score from 0 to 1, for how much of the ink is in the right place. A plain count would be too kind, though. A lazy guess of one round blob for each ink, with no comb at all, already gets between half and two thirds of the ink right.</p>
+
+        <figure>
+            <img src="marbling-almost.svg" alt="Three pictures. The real picture. A lazy guess with one round blob for each ink, which looks close and is still wrong. The right drops with no comb, which is closer and still wrong. Only the exact picture counts as solved." loading="lazy">
+        </figure>
+
+        <p>So I set the score of the lazy guess to 0. An answer only gets points for what it does better than that guess. This is why the answer in the picture at the top gets 0.19, when 359 of its 400 squares are correct. The number I report in the results is the strict one: how many puzzles had every square right.</p>
+
         <h2>Results</h2>
         <p>There are five levels, from 1 step to 9 steps. Each step moves the ink from the earlier steps, so the first drops get harder to recognise as the steps add up.</p>
         <figure>
