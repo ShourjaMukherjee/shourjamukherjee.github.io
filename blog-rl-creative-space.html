@@ -106,12 +106,12 @@
 
         <p>As a formula, ink that was at a distance d from the centre of a drop of radius R ends up at a distance of √(d² + R²). That is all the simulator does for a drop.</p>
 
-        <p>A comb is like a toothpick that you drag through the water in a straight line. It drags the ink with it. Ink on its path goes the full distance, ink beside the path is dragged less, and ink far away stays where it was.</p>
+        <p>The second move is a comb. Real marblers use a comb with many teeth. In my puzzle a comb move is one tooth, like a toothpick, that you drag through the water in a straight line. The line can go up, down, left or right. The tooth drags the ink with it. Ink on its path goes the full distance, ink beside the path is dragged less, and ink far away stays where it was.</p>
         <figure>
             <svg viewBox="0 0 640 270" role="img" aria-label="A straight row of ink crosses the path of a comb tooth. The tooth is dragged down by 4 pixels. Ink on the path moves 4 pixels. Ink one pixel to the side moves 2, then 1, then 0.5, then 0.25. The straight row bends into a V shape.">
                 <path class="line" d="M320 28V190" style="stroke-width:3"/>
                 <path d="M320 195l-7 -12h14z" style="fill:var(--accent)"/>
-                <text x="320" y="16" text-anchor="middle">the comb tooth is dragged down this line by 4 pixels</text>
+                <text x="320" y="16" text-anchor="middle">the comb tooth is dragged down this orange line by 4 pixels</text>
                 <path class="axis" d="M112 70H528"/>
                 <path class="axis" d="M112 75V78" stroke-dasharray="2 3"/>
                 <path class="axis" d="M164 75V86" stroke-dasharray="2 3"/>
@@ -158,7 +158,7 @@
 
         <p>As a formula, ink at a distance d from the comb line moves by z × 0.5<sup>d</sup>, where z is how far the comb was dragged. There is no square root in this one.</p>
 
-        <p>The model gets these two rules in its prompt, with the exact numbers. So it knows how to go from steps to a picture. The puzzle asks for the other direction: look at the picture and work out which drops and pulls made it. Every new step moves the ink from the steps before it, so the model has to undo them one at a time, with the square roots, and it has no calculator. The whole simulator is 45 lines of Python.</p>
+        <p>The model gets these two rules in its prompt, with the exact numbers. So it knows how to go from steps to a picture. The puzzle asks for the other direction: look at the picture and work out which drops and pulls made it. Every new step moves the ink from the steps before it, so the model has to undo them one at a time, with the square roots, and it has no calculator. The drop and the comb are the only two moves, and the whole simulator is 45 lines of Python.</p>
 
         <h2>The puzzle</h2>
         <p>My puzzle is marbling done backwards. The model gets only the finished picture, written as a grid of letters with one letter for each ink colour. It has to write the drops and comb pulls that made the picture, in the right order.</p>
