@@ -15,10 +15,46 @@
 
         <p>Models are so good now that anything simple and straightforward is mostly solved already. So you have to go looking for niche problems where they still fail, and the problem also has to be something a program can check cheaply. You have to be creative to find one, and that is why I got interested in this work.</p>
 
-        <p>One environment I made comes from paper marbling.</p>
+        <h2>What I tried first</h2>
+        <p>I like art, so I started with crafts. Each idea was the same kind of puzzle: show the model a finished piece and ask for the steps that made it. I made a small version of each one and gave the puzzles to Claude Opus, with no code to run.</p>
+
+        <figure>
+            <svg viewBox="0 0 640 234" role="img" aria-label="Exact answers from Claude Opus on five craft puzzles. Fold and punch 34 of 34. Weaving 12 of 12. Layer painting 12 of 12. Calligraphy 12 of 12. Marbling 7 of 12.">
+                <text class="small" x="370" y="12">puzzles Opus got exactly right</text>
+                <text x="0" y="34">Fold and punch</text>
+                <text class="small" x="0" y="50">holes in the unfolded paper → the folds and punches</text>
+                <rect x="370" y="24" width="190" height="18" rx="3" style="fill:none;stroke:var(--line)"/>
+                <rect x="370" y="24" width="190" height="18" rx="3" style="fill:var(--muted);fill-opacity:.5"/>
+                <text x="570" y="38">34 of 34</text>
+                <text x="0" y="78">Weaving</text>
+                <text class="small" x="0" y="94">coloured cloth → the loom setup</text>
+                <rect x="370" y="68" width="190" height="18" rx="3" style="fill:none;stroke:var(--line)"/>
+                <rect x="370" y="68" width="190" height="18" rx="3" style="fill:var(--muted);fill-opacity:.5"/>
+                <text x="570" y="82">12 of 12</text>
+                <text x="0" y="122">Layer painting</text>
+                <text class="small" x="0" y="138">final colours → the order of the see-through stamps</text>
+                <rect x="370" y="112" width="190" height="18" rx="3" style="fill:none;stroke:var(--line)"/>
+                <rect x="370" y="112" width="190" height="18" rx="3" style="fill:var(--muted);fill-opacity:.5"/>
+                <text x="570" y="126">12 of 12</text>
+                <text x="0" y="166">Calligraphy</text>
+                <text class="small" x="0" y="182">outline of a letter → the pen strokes</text>
+                <rect x="370" y="156" width="190" height="18" rx="3" style="fill:none;stroke:var(--line)"/>
+                <rect x="370" y="156" width="190" height="18" rx="3" style="fill:var(--muted);fill-opacity:.5"/>
+                <text x="570" y="170">12 of 12</text>
+                <text x="0" y="210">Marbling</text>
+                <text class="small" x="0" y="226">marbled picture → the drops and comb pulls</text>
+                <rect x="370" y="200" width="190" height="18" rx="3" style="fill:none;stroke:var(--line)"/>
+                <rect x="370" y="200" width="111" height="18" rx="3" style="fill:var(--accent);fill-opacity:.9"/>
+                <text x="570" y="214">7 of 12</text>
+            </svg>
+        </figure>
+
+        <p>Some of these sound hard. In the weaving one the model gets a coloured cloth of up to 16 by 16 threads and has to give the full setup of the loom. In fold and punch the paper has up to 8 folds, some of them diagonal. Opus got every one right. These were small samples, but a puzzle that the model always solves is of no use as an environment.</p>
+
+        <p>I also dropped origami before I built anything, because it already has two public benchmarks. Marbling was the first idea where Opus made mistakes, so that is the one I built.</p>
 
         <h2>The craft</h2>
-        <p>In marbling you drop ink on a tray of water. A new drop pushes the old ink outwards.</p>
+        <p>In paper marbling you drop ink on a tray of water. A new drop pushes the old ink outwards.</p>
         <figure>
             <img src="marbling-drop.svg" alt="Three trays. Blue ink is dropped, then red ink, then yellow ink. Each new drop pushes the older ink out into rings." loading="lazy">
         </figure>
