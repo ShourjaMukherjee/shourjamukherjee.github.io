@@ -28,6 +28,41 @@
             <img src="marbling-comb.svg" alt="A tray of ink rings before and after one comb tooth is pulled down through it. The rings are dragged into a heart shape." loading="lazy">
         </figure>
 
+        <h2>The maths</h2>
+        <p>Both moves come from Aubrey Jaffer's <a href="https://people.csail.mit.edu/jaffer/Marbling/" target="_blank" rel="noopener">Mathematical Marbling</a>, and each move is one formula.</p>
+
+        <p>The drop formula comes from the fact that ink on water can't be squeezed into a smaller area. Take a point of old ink at a distance d from the centre of the new drop. The old ink inside that distance covered an area of πd². The new drop has a radius R and adds its own area, πR², in the middle. The old ink now has to fit inside a circle of area πd² + πR², so the point moves out to a distance of √(d² + R²).</p>
+        <figure>
+            <svg viewBox="0 0 640 240" role="img" aria-label="Before the drop, old ink fills a circle of radius d around the centre, and a point of ink sits on its edge. After a new drop of radius R lands at the centre, the same old ink is a ring around the drop with the same area, and the point is now at a distance of the square root of d squared plus R squared.">
+                <text x="150" y="20" text-anchor="middle">Before the drop</text>
+                <circle class="axis" cx="150" cy="122" r="70" style="fill:var(--muted);fill-opacity:.25"/>
+                <path class="axis" d="M150 122 H220"/>
+                <circle cx="150" cy="122" r="3" style="fill:var(--muted)"/>
+                <circle cx="220" cy="122" r="4.5" style="fill:var(--text)"/>
+                <text x="185" y="114" text-anchor="middle">d</text>
+                <text class="small" x="230" y="127">a point of old ink</text>
+                <text class="small" x="150" y="232" text-anchor="middle">old ink inside d: area πd²</text>
+                <path class="line" d="M352 60 H388"/><path d="M396 60 L388 56 L388 64z" style="fill:var(--accent)"/>
+                <text x="470" y="20" text-anchor="middle">After the drop</text>
+                <circle class="axis" cx="470" cy="122" r="83.2" style="fill:var(--muted);fill-opacity:.25"/>
+                <circle cx="470" cy="122" r="45" style="fill:var(--accent);fill-opacity:.85"/>
+                <path class="axis" d="M470 122 H553.2" style="stroke:var(--text)"/>
+                <path class="axis" d="M470 122 V77" style="stroke:var(--bg)"/>
+                <circle cx="470" cy="122" r="3" style="fill:var(--bg)"/>
+                <circle cx="553.2" cy="122" r="4.5" style="fill:var(--text)"/>
+                <text x="480" y="104" style="fill:var(--bg)">R</text>
+                <text class="small" x="563.2" y="118">√(d² + R²)</text>
+                <text class="small" x="470" y="232" text-anchor="middle">the same ink is now a ring, and the ring has area πd²</text>
+            </svg>
+            <figcaption>The grey ink has the same area in both pictures. The new drop takes the middle, so the grey ink moves out.</figcaption>
+        </figure>
+
+        <p>With a drop of radius 3.5, ink that was 4 pixels from the centre moves out to 5.3 pixels, and ink that was 10 pixels away moves to 10.6. Ink near the drop moves more than ink far from it, and this is what makes the rings.</p>
+
+        <p>For the comb, a point at a distance d from the comb line moves along the line by z × 0.5<sup>d</sup>, where z is how far the comb was pulled. Jaffer's formula has a constant for how fast the pull fades, and I set it so that the pull halves for each pixel of distance. A pull of 4 pixels moves the ink on the line by 4, the ink one pixel to the side by 2, and the ink two pixels to the side by 1.</p>
+
+        <p>The model gets both formulas in its prompt, with the exact numbers, so it needs no knowledge of marbling. It has to take a picture and work backwards through square roots and powers, for several steps, where the order of the steps changes the result.</p>
+
         <h2>The puzzle</h2>
         <p>My puzzle is marbling done backwards. The model gets only the finished picture, written as a grid of letters with one letter for each ink colour. It has to write the drops and comb pulls that made the picture, in the right order.</p>
         <figure>
@@ -69,7 +104,7 @@
         <h2>What took the time</h2>
         <p>The simulator for this is 45 lines of Python. Most of my time went into finding the task. I think crafts have many more tasks like this one, and I want to try a few more.</p>
 
-        <p class="paper">Code, puzzles and all the model answers: <a href="https://github.com/ShourjaMukherjee/inverse-marbling" target="_blank" rel="noopener">github.com/ShourjaMukherjee/inverse-marbling</a>. The drop and comb formulas follow Aubrey Jaffer, <a href="https://people.csail.mit.edu/jaffer/Marbling/" target="_blank" rel="noopener">Mathematical Marbling</a>.</p>
+        <p class="paper">Code, puzzles and all the model answers: <a href="https://github.com/ShourjaMukherjee/inverse-marbling" target="_blank" rel="noopener">github.com/ShourjaMukherjee/inverse-marbling</a>. The code is new, and the two formulas are from Jaffer.</p>
     </article>
 
     <footer>&copy; 2026</footer>
