@@ -5,12 +5,24 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>RL environments are a creative space · Shourja Mukherjee</title>
     <link rel="stylesheet" href="style.css?v=7">
+    <meta name="description" content="Models are good enough now that finding a task they fail at takes some creativity. One example: a paper marbling puzzle.">
+    <meta property="og:type" content="article">
+    <meta property="og:title" content="RL environments are a creative space">
+    <meta property="og:description" content="Models are good enough now that finding a task they fail at takes some creativity. One example: a paper marbling puzzle.">
+    <meta property="og:url" content="https://shourjamukherjee.github.io/blog-rl-creative-space.html">
+    <meta property="og:image" content="https://shourjamukherjee.github.io/marbling-hero.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta name="twitter:card" content="summary_large_image">
 </head>
 <body>
     <nav><a href="blog.html">← Blog</a></nav>
 
     <article>
         <h1>RL environments are a creative space</h1>
+        <figure>
+            <img src="marbling-hero.svg" alt="Inverse marbling in three steps. The model gets a finished marbled picture, a heart made of rings of ink. It writes the drops and comb pulls that made it. In this example the last comb pull is too short. A program replays the steps and compares the result with the real picture, square by square. 41 of 400 squares are different, so the answer is not solved and gets a partial score of 0.19.">
+        </figure>
         <p>Computer science can get very technical, but I find building RL environments to be a creative space. A reinforcement learning (RL) environment is a task for a model, plus a program that scores the model's answer. The code for one is usually small, and most of the time goes into finding the task.</p>
 
         <p>Models are so good now that anything simple and straightforward is mostly solved already. So you have to go looking for niche problems where they still fail, and the problem also has to be something a program can check cheaply. You have to be creative to find one, and that is why I got interested in this work.</p>
@@ -65,39 +77,88 @@
         </figure>
 
         <h2>The maths</h2>
-        <p>Both moves come from Aubrey Jaffer's <a href="https://people.csail.mit.edu/jaffer/Marbling/" target="_blank" rel="noopener">Mathematical Marbling</a>, and each move is one formula. The whole simulator is 45 lines of Python.</p>
+        <p>To check an answer pixel by pixel, I need to know exactly where every bit of ink goes after a drop or a pull. Aubrey Jaffer worked this out in <a href="https://people.csail.mit.edu/jaffer/Marbling/" target="_blank" rel="noopener">Mathematical Marbling</a>, and it comes down to one rule for each move.</p>
 
-        <p>The drop formula comes from the fact that ink on water can't be squeezed into a smaller area. Take a point of old ink at a distance d from the centre of the new drop. The old ink inside that distance covered an area of πd². The new drop has a radius R and adds its own area, πR², in the middle. The old ink now has to fit inside a circle of area πd² + πR², so the point moves out to a distance of √(d² + R²).</p>
+        <p>The rule for a drop is that the old ink has to make room. It can't go under the new drop and it can't bunch up, so it slides outwards, away from the centre of the new drop.</p>
         <figure>
-            <svg viewBox="0 0 640 240" role="img" aria-label="Before the drop, old ink fills a circle of radius d around the centre, and a point of ink sits on its edge. After a new drop of radius R lands at the centre, the same old ink is a ring around the drop with the same area, and the point is now at a distance of the square root of d squared plus R squared.">
-                <text x="150" y="20" text-anchor="middle">Before the drop</text>
-                <circle class="axis" cx="150" cy="122" r="70" style="fill:var(--muted);fill-opacity:.25"/>
-                <path class="axis" d="M150 122 H220"/>
-                <circle cx="150" cy="122" r="3" style="fill:var(--muted)"/>
-                <circle cx="220" cy="122" r="4.5" style="fill:var(--text)"/>
-                <text x="185" y="114" text-anchor="middle">d</text>
-                <text class="small" x="230" y="127">a point of old ink</text>
-                <text class="small" x="150" y="232" text-anchor="middle">old ink inside d: area πd²</text>
-                <path class="line" d="M352 60 H388"/><path d="M396 60 L388 56 L388 64z" style="fill:var(--accent)"/>
-                <text x="470" y="20" text-anchor="middle">After the drop</text>
-                <circle class="axis" cx="470" cy="122" r="83.2" style="fill:var(--muted);fill-opacity:.25"/>
-                <circle cx="470" cy="122" r="45" style="fill:var(--accent);fill-opacity:.85"/>
-                <path class="axis" d="M470 122 H553.2" style="stroke:var(--text)"/>
-                <path class="axis" d="M470 122 V77" style="stroke:var(--bg)"/>
-                <circle cx="470" cy="122" r="3" style="fill:var(--bg)"/>
-                <circle cx="553.2" cy="122" r="4.5" style="fill:var(--text)"/>
-                <text x="480" y="104" style="fill:var(--bg)">R</text>
-                <text class="small" x="563.2" y="118">√(d² + R²)</text>
-                <text class="small" x="470" y="232" text-anchor="middle">the same ink is now a ring, and the ring has area πd²</text>
+            <svg viewBox="0 0 640 380" role="img" aria-label="A new drop lands. Three bits of old ink move away from its centre. Ink that was 2 pixels from the centre moves to 4 pixels. Ink that was 4 pixels away moves to 5.3. Ink that was 10 pixels away moves to 10.6.">
+                <circle cx="130" cy="150" r="77" style="fill:var(--accent);fill-opacity:.85"/>
+                <text x="130" y="61" text-anchor="middle">the new drop</text>
+                <path d="M164 122L198 93" style="stroke:var(--text);stroke-width:2;fill:none"/>
+                <circle cx="164" cy="122" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <circle cx="198" cy="93" r="5.5" style="fill:var(--text)"/>
+                <text x="212" y="89">was 2 pixels from the centre, now 4</text>
+                <path d="M218 150L247 150" style="stroke:var(--text);stroke-width:2;fill:none"/>
+                <circle cx="218" cy="150" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <circle cx="247" cy="150" r="5.5" style="fill:var(--text)"/>
+                <text x="261" y="155">was 4 pixels away, now 5.3</text>
+                <path d="M271 319L280 329" style="stroke:var(--text);stroke-width:2;fill:none"/>
+                <circle cx="271" cy="319" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <circle cx="280" cy="329" r="5.5" style="fill:var(--text)"/>
+                <text x="294" y="343">was 10 pixels away, now 10.6</text>
+                <circle cx="330" cy="20" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <text class="small" x="342" y="24">where the old ink was</text>
+                <circle cx="490" cy="20" r="5.5" style="fill:var(--text)"/>
+                <text class="small" x="502" y="24">where it is now</text>
             </svg>
-            <figcaption>The grey ink has the same area in both pictures. The new drop takes the middle, so the grey ink moves out.</figcaption>
+            <figcaption>Old ink near the new drop moves a lot. Old ink far from it hardly moves.</figcaption>
         </figure>
 
-        <p>With a drop of radius 3.5, ink that was 4 pixels from the centre moves out to 5.3 pixels, and ink that was 10 pixels away moves to 10.6. Ink near the drop moves more than ink far from it, and this is what makes the rings.</p>
+        <p>As a formula, ink that was at a distance d from the centre of a drop of radius R ends up at a distance of √(d² + R²). That is all the simulator does for a drop.</p>
 
-        <p>For the comb, a point at a distance d from the comb line moves along the line by z × 0.5<sup>d</sup>, where z is how far the comb was pulled. Jaffer's formula has a constant for how fast the pull fades, and I set it so that the pull halves for each pixel of distance. A pull of 4 pixels moves the ink on the line by 4, the ink one pixel to the side by 2, and the ink two pixels to the side by 1.</p>
+        <p>The second move is a comb. Real marblers use a comb with many teeth. In my puzzle a comb move is one tooth, like a toothpick, that you drag through the water in a straight line. The line can go up, down, left or right. The tooth drags the ink with it. Ink on its path goes the full distance, ink beside the path is dragged less, and ink far away stays where it was.</p>
+        <figure>
+            <svg viewBox="0 0 640 270" role="img" aria-label="A straight row of ink crosses the path of a comb tooth. The tooth is dragged down by 4 pixels. Ink on the path moves 4 pixels. Ink one pixel to the side moves 2, then 1, then 0.5, then 0.25. The straight row bends into a V shape.">
+                <path class="line" d="M320 28V190" style="stroke-width:3"/>
+                <path d="M320 195l-7 -12h14z" style="fill:var(--accent)"/>
+                <text x="320" y="16" text-anchor="middle">the comb tooth is dragged down this orange line by 4 pixels</text>
+                <path class="axis" d="M112 70H528"/>
+                <path class="axis" d="M112 75V78" stroke-dasharray="2 3"/>
+                <path class="axis" d="M164 75V86" stroke-dasharray="2 3"/>
+                <path class="axis" d="M216 75V102" stroke-dasharray="2 3"/>
+                <path class="axis" d="M268 75V134" stroke-dasharray="2 3"/>
+                <path class="axis" d="M372 75V134" stroke-dasharray="2 3"/>
+                <path class="axis" d="M424 75V102" stroke-dasharray="2 3"/>
+                <path class="axis" d="M476 75V86" stroke-dasharray="2 3"/>
+                <path class="axis" d="M528 75V78" stroke-dasharray="2 3"/>
+                <polyline points="112,78 164,86 216,102 268,134 320,198 372,134 424,102 476,86 528,78" style="fill:none;stroke:var(--text);stroke-width:2"/>
+                <circle cx="112" cy="70" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <circle cx="164" cy="70" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <circle cx="216" cy="70" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <circle cx="268" cy="70" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <circle cx="320" cy="70" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <circle cx="372" cy="70" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <circle cx="424" cy="70" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <circle cx="476" cy="70" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <circle cx="528" cy="70" r="5" style="fill:var(--bg);stroke:var(--text);stroke-width:1.5"/>
+                <circle cx="112" cy="78" r="5.5" style="fill:var(--text)"/>
+                <text x="112" y="102" text-anchor="middle">0.25</text>
+                <circle cx="164" cy="86" r="5.5" style="fill:var(--text)"/>
+                <text x="164" y="110" text-anchor="middle">0.5</text>
+                <circle cx="216" cy="102" r="5.5" style="fill:var(--text)"/>
+                <text x="216" y="126" text-anchor="middle">1</text>
+                <circle cx="268" cy="134" r="5.5" style="fill:var(--text)"/>
+                <text x="268" y="158" text-anchor="middle">2</text>
+                <circle cx="320" cy="198" r="5.5" style="fill:var(--text)"/>
+                <text x="320" y="222" text-anchor="middle">4</text>
+                <circle cx="372" cy="134" r="5.5" style="fill:var(--text)"/>
+                <text x="372" y="158" text-anchor="middle">2</text>
+                <circle cx="424" cy="102" r="5.5" style="fill:var(--text)"/>
+                <text x="424" y="126" text-anchor="middle">1</text>
+                <circle cx="476" cy="86" r="5.5" style="fill:var(--text)"/>
+                <text x="476" y="110" text-anchor="middle">0.5</text>
+                <circle cx="528" cy="78" r="5.5" style="fill:var(--text)"/>
+                <text x="528" y="102" text-anchor="middle">0.25</text>
+                <text class="small" x="98" y="50">before: a straight row of ink</text>
+                <text class="small" x="420" y="185">after: the row bends into a V</text>
+                <text class="small" x="320" y="262" text-anchor="middle">the numbers show how many pixels each bit of ink moved</text>
+            </svg>
+            <figcaption>Each pixel away from the comb line halves the move.</figcaption>
+        </figure>
 
-        <p>The model gets both formulas in its prompt, with the exact numbers, so it needs no knowledge of marbling. It has to take a picture and work backwards through square roots and powers, for several steps, where the order of the steps changes the result.</p>
+        <p>As a formula, ink at a distance d from the comb line moves by z × 0.5<sup>d</sup>, where z is how far the comb was dragged. There is no square root in this one.</p>
+
+        <p>The model gets these two rules in its prompt, with the exact numbers. So it knows how to go from steps to a picture. The puzzle asks for the other direction: look at the picture and work out which drops and pulls made it. Every new step moves the ink from the steps before it, so the model has to undo them one at a time, with the square roots, and it has no calculator. The drop and the comb are the only two moves, and the whole simulator is 45 lines of Python.</p>
 
         <h2>The puzzle</h2>
         <p>My puzzle is marbling done backwards. The model gets only the finished picture, written as a grid of letters with one letter for each ink colour. It has to write the drops and comb pulls that made the picture, in the right order.</p>
@@ -119,7 +180,7 @@
             <img src="marbling-levels.svg" alt="One puzzle for each of the five levels, with 1, 3, 5, 7 and 9 steps. The pictures get more tangled at each level." loading="lazy">
         </figure>
 
-        <p>I gave 60 puzzles to Claude Opus and Claude Sonnet, 12 for each level, with one try per puzzle. They could not run code, so they had to do the arithmetic themselves.</p>
+        <p>I gave 60 puzzles to Claude Opus and Claude Sonnet, 12 for each level, with one try per puzzle. They could not run code, so they had to do the arithmetic themselves. They also could not check an answer and try again. Nothing told them if the answer was wrong.</p>
         <figure>
             <img src="marbling-results.svg" alt="Bar chart of puzzles solved exactly out of 12. Opus: 12, 12, 11, 2, 0 for levels 1 to 5. Sonnet: 12, 11, 1, 0, 0." loading="lazy">
         </figure>
