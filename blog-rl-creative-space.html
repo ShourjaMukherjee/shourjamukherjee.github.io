@@ -65,7 +65,7 @@
         </figure>
 
         <h2>The maths</h2>
-        <p>Both moves come from Aubrey Jaffer's <a href="https://people.csail.mit.edu/jaffer/Marbling/" target="_blank" rel="noopener">Mathematical Marbling</a>, and each move is one formula.</p>
+        <p>Both moves come from Aubrey Jaffer's <a href="https://people.csail.mit.edu/jaffer/Marbling/" target="_blank" rel="noopener">Mathematical Marbling</a>, and each move is one formula. The whole simulator is 45 lines of Python.</p>
 
         <p>The drop formula comes from the fact that ink on water can't be squeezed into a smaller area. Take a point of old ink at a distance d from the centre of the new drop. The old ink inside that distance covered an area of πd². The new drop has a radius R and adds its own area, πR², in the middle. The old ink now has to fit inside a circle of area πd² + πR², so the point moves out to a distance of √(d² + R²).</p>
         <figure>
@@ -137,8 +137,6 @@
 
         <p>In 120 steps its score went from 0.38 to 0.71, and exact answers went from 0 of 20 to 5 of 20. This is one run on the easiest level. Level 1 has only 108 different shapes, and the shapes in my test puzzles were also in training in other ink colours, so I can't say yet that it handles a shape it has not seen. Colab's quota also stopped the run at step 134 of 200.</p>
 
-        <h2>What took the time</h2>
-        <p>The simulator for this is 45 lines of Python. Most of my time went into finding the task. I think crafts have many more tasks like this one, and I want to try a few more.</p>
 
         <p class="paper">Code, puzzles and all the model answers: <a href="https://github.com/ShourjaMukherjee/inverse-marbling" target="_blank" rel="noopener">github.com/ShourjaMukherjee/inverse-marbling</a>. The code is new, and the two formulas are from Jaffer.</p>
     </article>
