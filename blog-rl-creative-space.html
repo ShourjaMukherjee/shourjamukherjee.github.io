@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RL environments are a creative space · Shourja Mukherjee</title>
+    <link rel="stylesheet" href="style.css?v=7">
+</head>
+<body>
+    <nav><a href="blog.html">← Blog</a></nav>
+
+    <article>
+        <h1>RL environments are a creative space</h1>
+        <p>Computer science can get very technical, but I find building RL environments to be a creative space. A reinforcement learning (RL) environment is a task for a model, plus a program that scores the model's answer. The code for one is usually small, and most of the time goes into finding the task.</p>
+
+        <p>Models are so good now that anything simple and straightforward is mostly solved already. So you have to go looking for niche problems where they still fail, and the problem also has to be something a program can check cheaply. You have to be creative to find one, and that is why I got interested in this work.</p>
+
+        <p>One environment I made comes from paper marbling.</p>
+
+        <h2>The craft</h2>
+        <p>In marbling you drop ink on a tray of water. A new drop pushes the old ink outwards.</p>
+        <figure>
+            <img src="marbling-drop.svg" alt="Three trays. Blue ink is dropped, then red ink, then yellow ink. Each new drop pushes the older ink out into rings." loading="lazy">
+        </figure>
+
+        <p>Then you pull a comb through the ink. The ink near the comb moves a long way and the ink far from it hardly moves.</p>
+        <figure>
+            <img src="marbling-comb.svg" alt="A tray of ink rings before and after one comb tooth is pulled down through it. The rings are dragged into a heart shape." loading="lazy">
+        </figure>
+
+        <h2>The puzzle</h2>
+        <p>My puzzle is marbling done backwards. The model gets only the finished picture, written as a grid of letters with one letter for each ink colour. It has to write the drops and comb pulls that made the picture, in the right order.</p>
+        <figure>
+            <img src="marbling-puzzle.svg" alt="A finished marbled picture on the left. On the right, the five steps the model has to find: drop blue ink, drop green ink, comb right, drop yellow ink, comb down." loading="lazy">
+        </figure>
+
+        <p>I don't have to write any puzzles by hand. The code picks a few random drops and pulls, runs them and keeps the picture, so I already know an answer for each puzzle.</p>
+
+        <h2>Checking an answer</h2>
+        <p>To check an answer I replay the model's steps with the same code and compare the two pictures pixel by pixel. If a different list of steps gives the same picture, that is also correct. The check runs in a few milliseconds on a laptop.</p>
+        <figure>
+            <img src="marbling-check.svg" alt="Top: the model's five steps give the same picture as the real one, so the answer is correct. Bottom: with the last step changed from comb down to comb up the picture is different, so the answer is wrong." loading="lazy">
+        </figure>
+
+        <h2>Results</h2>
+        <p>There are five levels, from 1 step to 9 steps. Each step moves the ink from the earlier steps, so the first drops get harder to recognise as the steps add up.</p>
+        <figure>
+            <img src="marbling-levels.svg" alt="One puzzle for each of the five levels, with 1, 3, 5, 7 and 9 steps. The pictures get more tangled at each level." loading="lazy">
+        </figure>
+
+        <p>I gave 60 puzzles to Claude Opus and Claude Sonnet, 12 for each level, with one try per puzzle. They could not run code, so they had to do the arithmetic themselves.</p>
+        <figure>
+            <img src="marbling-results.svg" alt="Bar chart of puzzles solved exactly out of 12. Opus: 12, 12, 11, 2, 0 for levels 1 to 5. Sonnet: 12, 11, 1, 0, 0." loading="lazy">
+        </figure>
+
+        <p>Both solve almost everything up to 3 steps. Sonnet drops at 5 steps and Opus at 7, and neither solved a 9 step puzzle. I did not record the exact model versions. In a small test where Opus could run Python it solved 3 of 6 puzzles at the top two levels, so these results only hold when the model has no code.</p>
+
+        <h2>Training a small model on it</h2>
+        <p>I also wanted to see if a small model could learn the puzzle from scores alone. The model was Qwen3-4B-Instruct-2507, a small open model from Alibaba's Qwen team with 4 billion parameters. I trained it on a free Google Colab GPU (a T4). The model was loaded in 4-bit, which is a compressed form, and I trained only a small add-on to it (a rank 16 LoRA). I used only level 1, where there is one drop to find.</p>
+
+        <p>The model never sees a correct answer. At each step it gets 6 new puzzles and writes 12 answers for each one. Every answer gets a score for how close its picture is to the real one, and the answers that scored above the average of their group of 12 are made more likely. This is roughly what <a href="blog-grpo.html">GRPO</a> does.</p>
+        <figure>
+            <img src="marbling-rl.svg" alt="Line chart. The score of the small model on 20 held-out level 1 puzzles goes from 0.38 at step 0 to 0.71 at step 120. Exact answers go from 0 of 20 to 5 of 20. One fixed guess can score 0.41 at best." loading="lazy">
+            <figcaption>Qwen3-4B on 20 level 1 puzzles, checked every 20 training steps.</figcaption>
+        </figure>
+
+        <p>In 120 steps its score went from 0.38 to 0.71, and exact answers went from 0 of 20 to 5 of 20. This is one run on the easiest level. Level 1 has only 108 different shapes, and the shapes in my test puzzles were also in training in other ink colours, so I can't say yet that it handles a shape it has not seen. Colab's quota also stopped the run at step 134 of 200.</p>
+
+        <h2>What took the time</h2>
+        <p>The simulator for this is 45 lines of Python. Most of my time went into finding the task. I think crafts have many more tasks like this one, and I want to try a few more.</p>
+
+        <p class="paper">Code, puzzles and all the model answers: <a href="https://github.com/ShourjaMukherjee/inverse-marbling" target="_blank" rel="noopener">github.com/ShourjaMukherjee/inverse-marbling</a>. The drop and comb formulas follow Aubrey Jaffer, <a href="https://people.csail.mit.edu/jaffer/Marbling/" target="_blank" rel="noopener">Mathematical Marbling</a>.</p>
+    </article>
+
+    <footer>&copy; 2026</footer>
+</body>
+</html>
