@@ -3,17 +3,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Inverse marbling: work out the moves from the finished picture · Shourja Mukherjee</title>
+    <title>Inverse marbling with language models · Shourja Mukherjee</title>
     <link rel="stylesheet" href="style.css?v=7">
 </head>
 <body>
     <nav><a href="blog.html">← Blog</a></nav>
 
     <article>
-        <h1>Inverse marbling: work out the moves from the finished picture</h1>
+        <h1>Inverse marbling with language models</h1>
         <p>Paper marbling is an old craft. You fill a tray with water, drop ink on the surface, and drag a comb through it. Then you lay a sheet of paper on top and the pattern comes off on the paper. I turned that into a puzzle for language models: I show the model a finished pattern and it has to tell me the drops and comb pulls that made it.</p>
 
-        <p>There are only two moves. The first is a drop of ink.</p>
+        <p>The puzzle uses two moves, a drop of ink and a comb pull. This is the drop.</p>
 
         <figure>
             <svg viewBox="0 0 640 238" role="img" aria-label="Three trays. Blue ink is dropped, then red ink in the middle of it, then yellow. Each new drop pushes the older ink out into a ring.">
@@ -29,10 +29,10 @@
             </svg>
             <figcaption>The comb drags the ink under it the full distance. One pixel to the side the ink moves half as far, and half again for each pixel after that.</figcaption>
         </figure>
-        <p>To make a puzzle, the code picks a few random drops and pulls, runs them, and keeps the picture. So every puzzle has an answer, because it was built from one, and nobody has to label anything.</p>
+        <p>To make a puzzle, the code picks a few random drops and pulls, runs them, and keeps the picture. Each puzzle is built from its answer, so I don't have to label anything.</p>
 
-        <h2>What the model sees and what it writes</h2>
-        <p>The model can't see a tray. It gets the picture as a grid of letters, one letter per ink, and the exact rule for each move. It has to write the list of moves, in order.</p>
+        <h2>The input and output</h2>
+        <p>The model gets the picture as a grid of letters, one letter per ink, and the exact rule for each move. It has to write the list of moves, in order.</p>
 
         <figure>
             <svg viewBox="0 0 640 246" role="img" aria-label="A marbled picture on a 20 by 20 grid, the same picture written as a grid of letters with one letter per ink, and a question mark for the steps the model has to write.">
@@ -48,7 +48,7 @@
  {"drop": [15, 10], "r": 4, "ink": "C"},
  {"comb": "v", "at": 14, "shift": 2}]</code></pre>
         <h2>How an answer is checked</h2>
-        <p>I don't compare the model's list with my list. I replay its moves with the same code that made the puzzle and compare the two pictures, pixel by pixel. If a different list of moves gives the same picture, it is also right. Checking takes a few milliseconds of Python.</p>
+        <p>To check an answer I replay the model's moves with the same code that made the puzzle, and compare the two pictures pixel by pixel. If a different list of moves gives the same picture, it is also right. Checking takes a few milliseconds of Python.</p>
 
         <figure>
             <svg viewBox="0 0 640 440" role="img" aria-label="Top row: five steps are replayed and the picture matches the real picture, so the answer is correct. Bottom row: the last step is comb up in place of comb down, and 32 of 400 pixels are different, so the answer is wrong.">
@@ -56,27 +56,27 @@
             </svg>
             <figcaption>Bottom row: one comb pulled up in place of down. The outlined pixels are wrong, 32 of 400.</figcaption>
         </figure>
-        <p>A puzzle counts as solved only when every pixel matches. For training I also need a score for answers that are partly right, and the obvious one is too generous. Take the share of ink that lands in the right place, which I call the overlap.</p>
+        <p>A puzzle counts as solved only when every pixel matches. For training I also need a score for answers that are partly right. The simple choice is the share of ink that lands in the right place, which I call the overlap, but it gives too much credit.</p>
 
         <figure>
-            <svg viewBox="0 0 640 262" role="img" aria-label="The real picture next to a lazy guess of one round blob for each ink. The guess overlaps the real picture by 0.65 and still gets a reward of 0.">
-                <text x="170" y="20" text-anchor="middle">The real picture</text><g transform="translate(80,34) scale(9.0000)"><rect width="20" height="20" fill="#f3ead7"/><path fill="#d69f3c" d="M3 1h1v1h-1zM2 2h2v1h-2zM7 3h2v1h-2zM1 3h4v2h-4zM6 4h4v1h-4zM0 5h11v3h-11zM4 8h7v1h-7zM0 8h3v2h-3zM5 9h2v1h-2zM1 10h1v1h-1zM5 10h1v2h-1z"/><path fill="#4d7d6b" d="M3 8h1v1h-1zM3 9h2v1h-2zM7 9h3v1h-3zM6 10h4v1h-4zM2 10h3v2h-3zM6 11h5v1h-5zM2 12h9v2h-9zM3 14h8v1h-8zM4 15h6v1h-6zM4 16h5v1h-5zM4 17h4v1h-4zM5 18h2v1h-2zM5 19h1v1h-1z"/><path fill="#77496a" d="M11 3h4v1h-4zM11 4h5v2h-5zM12 6h5v3h-5zM12 9h4v2h-4z"/></g><rect class="axis" x="80" y="34" width="180" height="180" rx="0"/><text x="470" y="20" text-anchor="middle">A lazy guess: one round blob per ink</text><g transform="translate(380,34) scale(9.0000)"><rect width="20" height="20" fill="#f3ead7"/><path fill="#d69f3c" d="M3 1h5v1h-5zM1 2h8v2h-8zM0 4h9v4h-9zM1 8h7v1h-7z"/><path fill="#4d7d6b" d="M4 9h3v1h-3zM3 10h5v1h-5zM2 11h7v1h-7zM2 12h8v1h-8zM2 13h9v3h-9zM3 16h7v1h-7zM4 17h5v1h-5z"/><path fill="#77496a" d="M12 3h3v1h-3zM11 4h5v1h-5zM10 5h7v3h-7zM11 8h5v1h-5zM12 9h3v1h-3z"/></g><rect class="axis" x="380" y="34" width="180" height="180" rx="0"/><text x="320" y="122" text-anchor="middle" style="font-size:30px">≠</text><text class="small" x="470" y="234" text-anchor="middle">overlap with the real picture: 0.65</text><text class="small" x="470" y="252" text-anchor="middle" style="fill:var(--accent);font-weight:600">reward: 0</text><text class="small" x="170" y="234" text-anchor="middle">overlap 1.00</text><text class="small" x="170" y="252" text-anchor="middle" style="fill:var(--accent);font-weight:600">reward: 1</text>
+            <svg viewBox="0 0 640 262" role="img" aria-label="The real picture next to a guess of one round blob for each ink. The guess overlaps the real picture by 0.65 and still gets a reward of 0.">
+                <text x="170" y="20" text-anchor="middle">The real picture</text><g transform="translate(80,34) scale(9.0000)"><rect width="20" height="20" fill="#f3ead7"/><path fill="#d69f3c" d="M3 1h1v1h-1zM2 2h2v1h-2zM7 3h2v1h-2zM1 3h4v2h-4zM6 4h4v1h-4zM0 5h11v3h-11zM4 8h7v1h-7zM0 8h3v2h-3zM5 9h2v1h-2zM1 10h1v1h-1zM5 10h1v2h-1z"/><path fill="#4d7d6b" d="M3 8h1v1h-1zM3 9h2v1h-2zM7 9h3v1h-3zM6 10h4v1h-4zM2 10h3v2h-3zM6 11h5v1h-5zM2 12h9v2h-9zM3 14h8v1h-8zM4 15h6v1h-6zM4 16h5v1h-5zM4 17h4v1h-4zM5 18h2v1h-2zM5 19h1v1h-1z"/><path fill="#77496a" d="M11 3h4v1h-4zM11 4h5v2h-5zM12 6h5v3h-5zM12 9h4v2h-4z"/></g><rect class="axis" x="80" y="34" width="180" height="180" rx="0"/><text x="470" y="20" text-anchor="middle">A blob guess: one round blob per ink</text><g transform="translate(380,34) scale(9.0000)"><rect width="20" height="20" fill="#f3ead7"/><path fill="#d69f3c" d="M3 1h5v1h-5zM1 2h8v2h-8zM0 4h9v4h-9zM1 8h7v1h-7z"/><path fill="#4d7d6b" d="M4 9h3v1h-3zM3 10h5v1h-5zM2 11h7v1h-7zM2 12h8v1h-8zM2 13h9v3h-9zM3 16h7v1h-7zM4 17h5v1h-5z"/><path fill="#77496a" d="M12 3h3v1h-3zM11 4h5v1h-5zM10 5h7v3h-7zM11 8h5v1h-5zM12 9h3v1h-3z"/></g><rect class="axis" x="380" y="34" width="180" height="180" rx="0"/><text x="320" y="122" text-anchor="middle" style="font-size:30px">≠</text><text class="small" x="470" y="234" text-anchor="middle">overlap with the real picture: 0.65</text><text class="small" x="470" y="252" text-anchor="middle" style="fill:var(--accent);font-weight:600">reward: 0</text><text class="small" x="170" y="234" text-anchor="middle">overlap 1.00</text><text class="small" x="170" y="252" text-anchor="middle" style="fill:var(--accent);font-weight:600">reward: 1</text>
             </svg>
-            <figcaption>The lazy guess uses no combs and does not look at the shapes. It still covers a lot of the right pixels.</figcaption>
+            <figcaption>The blob guess uses no combs and still gets an overlap of 0.65.</figcaption>
         </figure>
-        <p>Across levels 2 to 5 that lazy guess gets an average overlap between 0.51 and 0.67. A model could learn to draw blobs and collect half the marks. So the score I train on, the reward, is stretched: the lazy guess is worth 0, the exact picture is worth 1, and an answer only earns something for the part where it beats the blobs.</p>
+        <p>Across levels 2 to 5 that blob guess gets an average overlap between 0.51 and 0.67. So a model could get about half the score just by drawing blobs. So I rescale it for the reward I train on. The blob guess gets 0, the exact picture gets 1, and an answer only scores for how much it beats the blob guess.</p>
 
         <h2>Five levels</h2>
-        <p>Difficulty is the number of moves. With one move you can see the drop. With nine, the early drops have been pushed and dragged so many times that they are hard to find.</p>
+        <p>Difficulty is the number of moves. With one move the drop is easy to see, but with nine moves the early drops have been pushed and dragged so many times that they are hard to find.</p>
 
         <figure>
             <svg viewBox="0 0 640 194" role="img" aria-label="One puzzle from each of the five levels. Level 1 is a single round drop. By level 5, nine steps have bent the first drops into shapes that are hard to recognise.">
                 <text x="68" y="18" text-anchor="middle">Level 1</text><g transform="translate(8,30) scale(10.0000)"><rect width="12" height="12" fill="#f3ead7"/><path fill="#b5503a" d="M4 2h3v1h-3zM3 3h5v3h-5zM4 6h3v1h-3z"/></g><rect class="axis" x="8" y="30" width="120" height="120" rx="0"/><text class="small" x="68" y="168" text-anchor="middle">1 step</text><text class="small" x="68" y="185" text-anchor="middle">12 × 12 pixels</text><text x="194" y="18" text-anchor="middle">Level 2</text><g transform="translate(134,30) scale(7.5000)"><rect width="16" height="16" fill="#f3ead7"/><path fill="#4d7d6b" d="M6 4h3v1h-3zM5 5h6v1h-6zM6 6h5v1h-5zM7 7h5v2h-5zM8 9h5v1h-5zM9 10h4v1h-4zM8 11h4v1h-4zM7 12h2v1h-2z"/><path fill="#77496a" d="M2 6h3v1h-3zM1 7h6v2h-6zM1 9h7v1h-7zM2 10h7v1h-7zM2 11h5v1h-5zM2 12h4v1h-4z"/></g><rect class="axis" x="134" y="30" width="120" height="120" rx="0"/><text class="small" x="194" y="168" text-anchor="middle">3 steps</text><text class="small" x="194" y="185" text-anchor="middle">16 × 16 pixels</text><text x="320" y="18" text-anchor="middle">Level 3</text><g transform="translate(260,30) scale(6.0000)"><rect width="20" height="20" fill="#f3ead7"/><path fill="#b5503a" d="M10 7h5v1h-5zM9 8h7v1h-7zM8 9h9v5h-9zM9 14h7v1h-7zM10 15h5v1h-5z"/><path fill="#d69f3c" d="M17 11h2v3h-2zM16 14h3v1h-3zM15 15h3v1h-3zM7 16h10v1h-10zM9 17h8v1h-8zM11 18h6v1h-6z"/><path fill="#77496a" d="M3 15h4v1h-4zM4 16h2v1h-2zM6 17h2v1h-2zM7 18h3v1h-3zM9 19h4v1h-4z"/></g><rect class="axis" x="260" y="30" width="120" height="120" rx="0"/><text class="small" x="320" y="168" text-anchor="middle">5 steps</text><text class="small" x="320" y="185" text-anchor="middle">20 × 20 pixels</text><text x="446" y="18" text-anchor="middle">Level 4</text><g transform="translate(386,30) scale(5.0000)"><rect width="24" height="24" fill="#f3ead7"/><path fill="#27466b" d="M11 2h1v1h-1zM12 3h3v1h-3zM10 4h8v1h-8zM9 5h10v1h-10zM6 6h4v1h-4zM11 6h7v1h-7zM12 7h6v1h-6zM13 8h5v2h-5zM1 11h1v1h-1zM14 10h3v2h-3zM14 12h2v1h-2zM14 13h1v1h-1zM13 14h1v1h-1zM10 15h1v1h-1z"/><path fill="#b5503a" d="M10 6h1v1h-1zM9 7h3v1h-3zM10 8h3v2h-3zM11 10h3v2h-3zM1 12h1v1h-1zM10 12h4v2h-4zM0 14h1v1h-1zM8 14h5v1h-5zM5 15h5v1h-5zM1 16h11v1h-11zM3 17h9v1h-9zM4 18h5v1h-5z"/><path fill="#4d7d6b" d="M4 7h5v1h-5zM3 8h7v1h-7zM2 9h8v1h-8zM2 10h9v2h-9zM2 12h8v1h-8zM1 13h9v1h-9zM1 14h7v1h-7zM0 15h5v1h-5z"/><path fill="#77496a" d="M3 1h5v1h-5zM9 1h1v1h-1zM2 2h9v1h-9zM3 3h9v1h-9zM3 4h6v1h-6zM2 5h6v1h-6zM1 6h4v1h-4z"/></g><rect class="axis" x="386" y="30" width="120" height="120" rx="0"/><text class="small" x="446" y="168" text-anchor="middle">7 steps</text><text class="small" x="446" y="185" text-anchor="middle">24 × 24 pixels</text><text x="572" y="18" text-anchor="middle">Level 5</text><g transform="translate(512,30) scale(5.0000)"><rect width="24" height="24" fill="#f3ead7"/><path fill="#27466b" d="M6 9h2v1h-2zM5 10h3v1h-3zM3 11h5v1h-5zM3 12h4v2h-4zM4 14h1v1h-1z"/><path fill="#b5503a" d="M14 7h3v1h-3zM13 8h5v2h-5zM11 10h7v2h-7zM10 12h6v1h-6zM10 13h3v1h-3zM10 14h2v2h-2z"/><path fill="#d69f3c" d="M1 16h2v1h-2zM5 16h2v1h-2zM2 17h7v1h-7zM3 18h6v1h-6zM1 19h9v1h-9zM1 20h10v1h-10zM2 21h8v1h-8zM3 22h8v1h-8zM4 23h7v1h-7z"/><path fill="#4d7d6b" d="M2 1h1v1h-1zM0 2h4v1h-4zM5 2h1v1h-1zM0 3h7v3h-7zM0 6h6v1h-6zM1 7h5v1h-5zM3 8h2v1h-2z"/><path fill="#77496a" d="M14 13h3v1h-3zM13 14h5v1h-5zM12 15h7v3h-7zM13 18h5v1h-5zM14 19h3v1h-3z"/></g><rect class="axis" x="512" y="30" width="120" height="120" rx="0"/><text class="small" x="572" y="168" text-anchor="middle">9 steps</text><text class="small" x="572" y="185" text-anchor="middle">24 × 24 pixels</text>
             </svg>
-            <figcaption>One puzzle per level. By level 4 it is hard to see where the first drop went.</figcaption>
+            <figcaption>One puzzle per level.</figcaption>
         </figure>
-        <h2>What two big models did</h2>
-        <p>I gave 60 puzzles to Claude Opus and Claude Sonnet, 12 per level, one try per puzzle. They could not run code, so every bit of arithmetic was done by reasoning.</p>
+        <h2>Claude Opus and Sonnet results</h2>
+        <p>I gave 60 puzzles to Claude Opus and Claude Sonnet, 12 per level, one try per puzzle. They could not run code, so they did all the arithmetic themselves.</p>
 
         <figure>
             <svg viewBox="0 0 640 120" role="img" aria-label="Table of puzzles solved exactly out of 12 per level. Opus: 12, 12, 11, 2, 0. Sonnet: 12, 11, 1, 0, 0.">
@@ -84,12 +84,12 @@
             </svg>
             <figcaption>Puzzles solved exactly. 12 puzzles per level, one try each, no code tool.</figcaption>
         </figure>
-        <p>Both are fine up to three moves. Sonnet falls off at five and Opus at seven. Nobody solved a nine-move puzzle. I took 6 wrong Opus answers and tried up to 4 single edits on each, and none could be repaired, so they were not near misses.</p>
+        <p>Both solved almost everything up to three moves, Sonnet dropped at five moves and Opus at seven, and neither solved a nine-move puzzle. I took 6 wrong Opus answers and tried up to 4 single edits on each, and none could be repaired.</p>
 
-        <p>I didn't record the exact model versions, and it is one run per puzzle. Running code also changes the picture: in a small test where Opus could use Python, it solved 3 of 6 puzzles at levels 4 and 5. So the chart is about working it out without code.</p>
+        <p>I didn't record the exact model versions, and it is one run per puzzle. Running code also helps: in a small test where Opus could use Python, it solved 3 of 6 puzzles at levels 4 and 5.</p>
 
-        <h2>Letting a small model practise</h2>
-        <p>The last thing I tried was reinforcement learning, where a model gets better from scores alone. I used a small open model, Qwen3 4B, with a LoRA, which trains a small add-on and leaves the model itself alone. It ran on a free Colab GPU, on level 1 only. The model never sees a correct answer. Each step it gets 6 new puzzles and writes 12 answers for each one. Every answer gets its overlap score, and the answers that scored above the average of their own group of 12 are made more likely. That is the idea behind <a href="blog-grpo.html">GRPO</a>.</p>
+        <h2>Training a small model with RL</h2>
+        <p>The last thing I tried was reinforcement learning, where a model gets better from scores alone. I used a small open model, Qwen3 4B, with a LoRA, which trains a small add-on and leaves the model itself alone. It ran on a free Colab GPU, on level 1 only. The model never sees a correct answer. Each step it gets 6 new puzzles and writes 12 answers for each one. Every answer gets its overlap score, and the answers that scored above the average of their own group of 12 are made more likely. This is roughly what <a href="blog-grpo.html">GRPO</a> does.</p>
 
         <figure>
             <svg viewBox="0 0 640 250" role="img" aria-label="Line chart. The overlap between the small model&#x27;s picture and the real picture goes from 0.38 at step 0 to 0.71 at step 120. Exact answers go from 0 of 20 to 5 of 20. The best single fixed answer scores 0.41.">
@@ -97,9 +97,9 @@
             </svg>
             <figcaption>20 level 1 puzzles the model did not train on, checked every 20 steps.</figcaption>
         </figure>
-        <p>It learned. The overlap went from 0.38 to 0.71 and exact answers from 0 of 20 to 5 of 20. The dashed line is the best you can do by giving one fixed answer to every puzzle, so the model is clearly reading the picture.</p>
+        <p>The overlap went from 0.38 to 0.71 and exact answers from 0 of 20 to 5 of 20. The dashed line is the best you can do by giving one fixed answer to every puzzle, so the model is using the picture.</p>
 
-        <p>It is a small result. Level 1 has only 108 different shapes, and my filter let the test shapes into training in other ink colours, so this does not show that it can handle a shape it has never seen. Colab's quota stopped the run at step 134 of 200. By the end the 12 answers in a group were nearly identical, about 1.3 different answers per group, which leaves the average with nothing to compare. I fixed the filter and added a temperature setting, and have not run it again yet.</p>
+        <p>Level 1 has only 108 different shapes, and my filter let the test shapes into training in other ink colours, so this does not show that it can handle a shape it has never seen. Colab's quota stopped the run at step 134 of 200. By the end the 12 answers in a group were nearly identical, about 1.3 different answers per group, which leaves the average with nothing to compare. I fixed the filter and added a temperature setting, and have not run it again yet.</p>
 
         <p class="paper">Code, puzzles and all the answers: <a href="https://github.com/ShourjaMukherjee/inverse-marbling" target="_blank" rel="noopener">github.com/ShourjaMukherjee/inverse-marbling</a>. The drop and comb formulas follow Aubrey Jaffer, <a href="https://people.csail.mit.edu/jaffer/Marbling/" target="_blank" rel="noopener">Mathematical Marbling</a>.</p>
     </article>
